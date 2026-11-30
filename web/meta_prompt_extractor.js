@@ -35,6 +35,17 @@ function buildFileUrl(filename, viewType) {
     return url;
 }
 
+const MPE_VUE_IMAGE_PREVIEW_WIDGET = '$$mpe-vue-image-preview';
+
+function updateVueImagePreview(node, imageUrl) {
+    const widget = node.widgets?.find(w => w.name === MPE_VUE_IMAGE_PREVIEW_WIDGET);
+    if (!widget) return;
+
+    const images = imageUrl ? [imageUrl] : [];
+    widget.value = images;
+    if (typeof widget.callback === 'function') widget.callback(images);
+}
+
 function _fileIcon(ext) {
     const map = { '.png':'🖼','.jpg':'🖼','.jpeg':'🖼','.webp':'🖼','.json':'📄' };
     return map[(ext||'').toLowerCase()] || '📄';
@@ -3777,6 +3788,32 @@ app.registerExtension({
                 }
             }
 
+            if (!document.getElementById('_mpe_vue_image_preview_style')) {
+                const style = document.createElement('style');
+                style.id = '_mpe_vue_image_preview_style';
+                style.textContent = `
+                    [data-widget-name="${MPE_VUE_IMAGE_PREVIEW_WIDGET}"] > div > div {
+                        grid-column: 1 / -1;
+                        width: 100%;
+                        min-width: 0;
+                    }
+                    [data-widget-name="${MPE_VUE_IMAGE_PREVIEW_WIDGET}"] img {
+                        max-height: none;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            const vueImagePreviewWidget = node.addWidget(
+                'galleria',
+                MPE_VUE_IMAGE_PREVIEW_WIDGET,
+                [],
+                () => {},
+                {
+                    hideInPanel: true,
+                    hidden: !(typeof LiteGraph !== 'undefined' && LiteGraph.vueNodesMode),
+                }
+            );
+            vueImagePreviewWidget.serialize = false;
 
             // Register this node so _mpe_notifyMaskSaved can find it.
             // Use WeakRef if available so GC'd nodes don't accumulate.
@@ -4583,6 +4620,7 @@ app.registerExtension({
                     node.imgs = [img];
                     node.imageIndex = 0;
                     node._loadedImageFilename = resolvedFilename;
+                    updateVueImagePreview(node, img.src);
                     node.setDirtyCanvas(true, true);
                 };
                 img.src = blobUrl;
@@ -4707,6 +4745,7 @@ async function loadImageFile(node, filename) {
             node.imgs = [img];
             node.imageIndex = 0;
             node._loadedImageFilename = filename;
+            updateVueImagePreview(node, img.src);
             node.setDirtyCanvas(true, true);
             app.graph.setDirtyCanvas(true, true);
             logMetaPromptExtractorState('loadImageFile:loaded', node);
@@ -4750,6 +4789,7 @@ function showPlaceholder(node) {
     placeholderImg.onload = () => {
         node.imgs = [placeholderImg];
         node.imageIndex = 0;
+        updateVueImagePreview(node, placeholderImg.src);
         node.setDirtyCanvas(true, true);
         app.graph.setDirtyCanvas(true, true);
         logMetaPromptExtractorState('showPlaceholder:loaded', node);

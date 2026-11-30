@@ -232,6 +232,8 @@ The node also accepts:
 - **Drag and drop** — Drop files from your OS onto the node
 - **Persistent window** — Browser remembers size, position, folder, and settings
 
+In ComfyUI Nodes 2.0, the selected image is shown in a native Galleria preview that scales with the node width while preserving the image's aspect ratio. The legacy frontend continues to use the existing canvas preview.
+
 ## Screenshots
 
 ### The Node
@@ -553,6 +555,8 @@ A powerful image-saving node that gives you full control over *where*, *when*, a
 **Timestamp** — Toggle ON to use date-time naming instead of a counter
 
 **Compare Mode** — Toggle ON for side-by-side comparison using the optional `original_image`
+
+In ComfyUI Nodes 2.0, Compare uses the native interactive image-comparison view: the original image is on the left and the generated image is on the right, with a draggable vertical divider. The legacy frontend continues to use Save_It's existing comparison view.
 
 ### Comparison Modes
 
